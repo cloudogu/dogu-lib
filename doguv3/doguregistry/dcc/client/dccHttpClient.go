@@ -262,12 +262,13 @@ func (r *DccHttpClient) requestDogu(ctx context.Context, requestURL string) (*do
 		slog.Error("failed to request dogu from remote: ", "error", err)
 		return nil, err
 	}
-	var dogu doguv3.Dogu
-	if err = json.Unmarshal(body, &dogu); err != nil {
+
+	dogu, err := doguv3.Parse(string(body))
+	if err != nil {
 		return nil, doguregistry.NewGenericError(fmt.Errorf("failed to parse json of request: %w", err))
 	}
 
-	return &dogu, nil
+	return dogu, nil
 }
 
 func (r *DccHttpClient) request(ctx context.Context, requestURL string) ([]byte, error) {
