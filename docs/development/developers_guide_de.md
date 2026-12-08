@@ -189,6 +189,23 @@ Verwende diese Helferfunktionen anstelle von String-Matches. Beispiel:
 }
 ```
 
+## Deskriptor aus dem Helm-Chart ableiten — doguv3/descriptor
+
+Das Unterpaket `doguv3/descriptor` leitet den `doguv3.Dogu` eines V3-Dogus aus seinem Helm-Chart ab.
+
+```go
+dogu, err := descriptor.FromChartArchive(archive, descriptor.Source{
+    DoguNamespace: "official",
+    ChartURL:      "oci://registry.cloudogu.com/dogu/v3/charts/scm", // ohne Tag
+    PublishedAt:   createdAt,                                        // Nullwert erlaubt
+})
+```
+
+- `archive` ist das gepackte Chart (`.tgz`). Die Templates werden offline mit leeren Values gerendert (wie `helm template`), ohne Cluster-Zugriff.
+- Fehler bei fehlender Annotation `dogu.cloudogu.com/api-version: v3`, fehlendem `mirror-patch-tpl.yaml` (Fallback: das veraltete `chart-patch-tpl.yaml`), leeren `images` oder kaputten Dateien.
+- `Applications`, `Images` und `ConfigurableKeys` sind sortiert, das Ergebnis ist deterministisch.
+- Es hängt von Helm v4 ab. Wer nur `doguv3` importiert (z. B. für `doguv3.Parse`), bekommt Helm nicht mit.
+
 ## Testing
 
 - Unit-Tests mit httptest.Server; prüfe Mapping von Statuscodes zu clienterrors.

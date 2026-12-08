@@ -184,6 +184,23 @@ These functions rely on errors.As, so prefer to check with them rather than stri
 }
 ```
 
+## Deriving the descriptor from the Helm chart — doguv3/descriptor
+
+The sub-package `doguv3/descriptor` derives the `doguv3.Dogu` of a v3 dogu from its Helm chart.
+
+```go
+dogu, err := descriptor.FromChartArchive(archive, descriptor.Source{
+    DoguNamespace: "official",
+    ChartURL:      "oci://registry.cloudogu.com/dogu/v3/charts/scm", // without tag
+    PublishedAt:   createdAt,                                        // zero value allowed
+})
+```
+
+- `archive` is the packaged chart (`.tgz`). The templates are rendered offline with empty values (like `helm template`), without cluster access.
+- It fails if the annotation `dogu.cloudogu.com/api-version: v3` is missing, if `mirror-patch-tpl.yaml` is missing (fallback: the deprecated `chart-patch-tpl.yaml`), if `images` is empty or if a file is broken.
+- `Applications`, `Images` and `ConfigurableKeys` are sorted, so the result is deterministic.
+- It depends on Helm v4. Importing only `doguv3` (e.g. for `doguv3.Parse`) does not pull in Helm.
+
 ## Testing
 
 - Unit-test behavior with httptest.Server and assert response handling and error mapping.
