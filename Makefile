@@ -5,7 +5,7 @@ ARTIFACT_ID=dogu_lib
 
 MAKEFILES_VERSION=10.10.0
 
-GOTAG?=1.26.5
+GOTAG?=1.27.5
 GO_BUILD_FLAGS?=-mod=vendor -a ./...
 LINT_VERSION=v2.10.1
 

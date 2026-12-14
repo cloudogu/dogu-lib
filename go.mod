@@ -1,6 +1,6 @@
 module github.com/cloudogu/dogu-lib
 
-go 1.26.5
+go 1.27.5
 
 require (
 	github.com/maypok86/otter/v2 v2.3.0

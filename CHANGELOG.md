@@ -9,6 +9,9 @@ based on the date of the release.
 ### Added
 - [#12] Added `doguv3/descriptor` to build dogu descriptors from Helm charts, and `doguv3.Parse` to parse them from JSON.
 
+### Changed
+- [#12] Updated Go to 1.27.5.
+
 ## [v1.2.0] - 2026-09-03
 ### Added
 - [#9] Added the configuration option `URLSchema` to read a file-based DCC. 
