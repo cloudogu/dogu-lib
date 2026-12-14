@@ -8,8 +8,8 @@ Es behandelt das Client-Interface, Konfigurationsoptionen, Fehlerbehandlung sowi
 ## Komponenten
 
 - DccClient (Interface)
-  - GetLatest(ctx, namespace, name) -> *doguv3.Dogu
-  - Get(ctx, identifier) -> *doguv3.Dogu
+  - GetLatest(ctx, namespace, name) -> *doguv3.Descriptor
+  - Get(ctx, identifier) -> *doguv3.Descriptor
   - GetVersions(ctx, namespace, name) -> []string
   - GetAll(ctx) -> []doguv3.Identifier
 
@@ -113,8 +113,8 @@ Verwende diese Helferfunktionen anstelle von String-Matches. Beispiel:
   - Validierung: Namespace und Name müssen dem regulären Ausdruck ^[a-z0-9_\-]+$ entsprechen (kleingeschriebene Buchstaben, Ziffern, Unterstrich, Bindestrich). Version muss SemVer sein (validiert mit der semver-Bibliothek).
   - Beispiel: official/redmine:0.0.1
 
-- DoguSpec / Dogu (doguv3.Dogu)
-  - Die Dogu-Struktur repräsentiert den im Registry veröffentlichten Dogu-Descriptor.
+- Descriptor (doguv3.Descriptor)
+  - Die Descriptor-Struktur repräsentiert den im Registry veröffentlichten Dogu-Descriptor.
   - Wichtige Felder:
     - DoguNamespace: logischer Namespace (z. B. "official").
     - Name: Dogu-Name (DNS-kompatibel, meist klein).
@@ -188,6 +188,23 @@ Verwende diese Helferfunktionen anstelle von String-Matches. Beispiel:
   ]
 }
 ```
+
+## Deskriptor aus dem Helm-Chart ableiten — doguv3/doguchart
+
+Das Unterpaket `doguv3/doguchart` leitet den `doguv3.Descriptor` eines V3-Dogus aus seinem Helm-Chart ab.
+
+```go
+dogu, err := doguchart.ReadDescriptor(archive, doguchart.Source{
+    DoguNamespace: "official",
+    ChartURL:      "oci://registry.cloudogu.com/dogu/v3/charts/scm", // ohne Tag
+    PublishedAt:   createdAt,                                        // Nullwert erlaubt
+})
+```
+
+- `archive` ist das gepackte Chart (`.tgz`). Die Templates werden offline mit leeren Values gerendert (wie `helm template`), ohne Cluster-Zugriff.
+- Fehler bei fehlender Annotation `dogu.cloudogu.com/api-version: v3`, fehlendem `mirror-patch-tpl.yaml` (Fallback: das veraltete `chart-patch-tpl.yaml`), leeren `images` oder kaputten Dateien.
+- `Applications`, `Images` und `ConfigurableKeys` sind sortiert, das Ergebnis ist deterministisch.
+- Es hängt von Helm v4 ab. Wer nur `doguv3` importiert (z. B. für `doguv3.Parse`), bekommt Helm nicht mit.
 
 ## Testing
 

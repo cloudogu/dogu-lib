@@ -1,0 +1,31 @@
+---
+# Source: scm/templates/exposition.yaml
+apiVersion: k8s.cloudogu.com/v1
+kind: Exposition
+metadata:
+  name: scm
+  labels:
+    app: ces
+    app.kubernetes.io/name: scm
+    app.kubernetes.io/instance: dogu-release
+    app.kubernetes.io/component: scm
+    helm.sh/chart: scm-0.0.1
+    app.kubernetes.io/version: "3.11.10-1"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  http:
+    - name: scm
+      service: scm
+      port: 8080
+      path: /scm
+    - name: additional
+      service: service
+      port: 8088
+      path: /service
+  tcp:
+    - name: scm-ssh
+      service: scm
+      port: 2222
+      requestedExternalPort: 2222
+      protocol: ssh
+

@@ -1,0 +1,21 @@
+---
+# Source: scm/templates/warp.yaml
+apiVersion: k8s.cloudogu.com/v1
+kind: WarpMenuEntry
+metadata:
+  name: scm
+  labels:
+    app: ces
+    app.kubernetes.io/name: scm
+    app.kubernetes.io/instance: dogu-release
+    app.kubernetes.io/component: scm
+    helm.sh/chart: scm-0.0.1
+    app.kubernetes.io/version: "3.11.10-1"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  category: Development Apps
+  displayName:
+    de: SCM-Manager
+    en: SCM-Manager
+  path: /scm
+

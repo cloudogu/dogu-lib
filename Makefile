@@ -1,13 +1,13 @@
 # Set these to the desired values
 PROJECT_NAME=dogu-lib
-VERSION=1.2.0
+VERSION=1.3.0
 ARTIFACT_ID=dogu_lib
 
-MAKEFILES_VERSION=10.10.0
+MAKEFILES_VERSION=11.5.0
 
-GOTAG?=1.26.5
+GOTAG?=1.27.5
 GO_BUILD_FLAGS?=-mod=vendor -a ./...
-LINT_VERSION=v2.10.1
+LINT_VERSION?=v2.16.0
 
 include build/make/variables.mk
 include build/make/self-update.mk

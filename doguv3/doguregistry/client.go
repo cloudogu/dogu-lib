@@ -9,11 +9,11 @@ import (
 type Client interface {
 	// GetLatest returns the latest dogu descriptor for a dogu from the remote server.
 	// Generic error if there is any issue
-	GetLatest(ctx context.Context, doguNamespace string, name string) (*doguv3.Dogu, error)
+	GetLatest(ctx context.Context, doguNamespace string, name string) (*doguv3.Descriptor, error)
 
 	// Get returns a version specific dogu descriptor.
 	// Generic error if there is any issue
-	Get(ctx context.Context, doguIdentifier doguv3.Identifier) (*doguv3.Dogu, error)
+	Get(ctx context.Context, doguIdentifier doguv3.Identifier) (*doguv3.Descriptor, error)
 
 	// GetVersions returns the available versions for a dogu.
 	// Generic error if there is any issue

@@ -64,7 +64,13 @@ type Upgrade struct {
 	IsMigration bool `json:"IsMigration"`
 }
 
-type Dogu struct {
+// Dogu is the former name of Descriptor.
+//
+// Deprecated: use Descriptor. Dogu is easily confused with the Dogu custom resources of the dogu-operator.
+type Dogu = Descriptor
+
+// Descriptor describes a published v3 dogu as provided by the dogu registry.
+type Descriptor struct {
 
 	// The DoguNamespace defines the location where the dogu's chart is provided. It allows to regulate access
 	// to dogus in that namespace. There are three reserved dogu namespaces: The namespaces `official` and `k8s`
@@ -188,8 +194,8 @@ type Dogu struct {
 	Upgrades []Upgrade `json:"Upgrades"`
 }
 
-// Clone returns a deep copy of the Dogu and all nested fields.
-func (d *Dogu) Clone() *Dogu {
+// Clone returns a deep copy of the Descriptor and all nested fields.
+func (d *Descriptor) Clone() *Descriptor {
 
 	if d == nil {
 		return nil
@@ -216,7 +222,7 @@ func (d *Dogu) Clone() *Dogu {
 	return clone
 }
 
-func (d *Dogu) cloneStringProperties(clone *Dogu) {
+func (d *Descriptor) cloneStringProperties(clone *Descriptor) {
 	if d.Categories != nil {
 		clone.Categories = make([]string, len(d.Categories))
 		copy(clone.Categories, d.Categories)
@@ -239,8 +245,8 @@ func (d *Dogu) cloneStringProperties(clone *Dogu) {
 	}
 }
 
-func (d *Dogu) cloneSimpleProperties() *Dogu {
-	out := &Dogu{
+func (d *Descriptor) cloneSimpleProperties() *Descriptor {
+	out := &Descriptor{
 		DoguNamespace: d.DoguNamespace,
 		Name:          d.Name,
 		Version:       d.Version,
@@ -255,7 +261,7 @@ func (d *Dogu) cloneSimpleProperties() *Dogu {
 	return out
 }
 
-func (d *Dogu) cloneApplications(clone *Dogu) {
+func (d *Descriptor) cloneApplications(clone *Descriptor) {
 	if d.Applications != nil {
 		clone.Applications = make([]ApplicationVersion, len(d.Applications))
 		for i, applicationVersion := range d.Applications {
@@ -267,7 +273,7 @@ func (d *Dogu) cloneApplications(clone *Dogu) {
 	}
 }
 
-func (d *Dogu) cloneServiceAccounts(clone *Dogu) {
+func (d *Descriptor) cloneServiceAccounts(clone *Descriptor) {
 	if d.ServiceAccounts.Requests != nil || d.ServiceAccounts.Producers != nil {
 		clone.ServiceAccounts = ServiceAccounts{}
 		if d.ServiceAccounts.Requests != nil {
@@ -290,7 +296,7 @@ func (d *Dogu) cloneServiceAccounts(clone *Dogu) {
 	}
 }
 
-func (d *Dogu) cloneExposedPorts(clone *Dogu) {
+func (d *Descriptor) cloneExposedPorts(clone *Descriptor) {
 	if d.ExposedPorts != nil {
 		clone.ExposedPorts = make([]ExposedPort, len(d.ExposedPorts))
 		for i, exposedPort := range d.ExposedPorts {
@@ -302,7 +308,7 @@ func (d *Dogu) cloneExposedPorts(clone *Dogu) {
 	}
 }
 
-func (d *Dogu) cloneUpgrades(clone *Dogu) {
+func (d *Descriptor) cloneUpgrades(clone *Descriptor) {
 	if len(d.Upgrades) > 0 {
 		clone.Upgrades = make([]Upgrade, len(d.Upgrades))
 		for i, upgrade := range d.Upgrades {

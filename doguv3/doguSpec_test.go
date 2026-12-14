@@ -17,7 +17,7 @@ func TestDoguClone(t *testing.T) {
 }
 
 func TestDoguCloneNil(t *testing.T) {
-	var originalDogu *doguv3.Dogu
+	var originalDogu *doguv3.Descriptor
 
 	clone := originalDogu.Clone()
 
