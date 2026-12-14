@@ -1,6 +1,6 @@
 # Set these to the desired values
 PROJECT_NAME=dogu-lib
-VERSION=1.2.0
+VERSION=1.3.0
 ARTIFACT_ID=dogu_lib
 
 MAKEFILES_VERSION=11.5.0
