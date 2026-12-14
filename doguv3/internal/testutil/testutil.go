@@ -6,13 +6,13 @@ import (
 	"github.com/cloudogu/dogu-lib/doguv3"
 )
 
-func CreateTestDoguV3() *doguv3.Dogu {
+func CreateTestDoguV3() *doguv3.Descriptor {
 	publishedAt, err := time.Parse(time.RFC3339Nano, "2026-05-06T09:57:04.927Z")
 	if err != nil {
 		panic(err)
 	}
 
-	testDoguV3 := &doguv3.Dogu{
+	testDoguV3 := &doguv3.Descriptor{
 		Name:          "redmine",
 		DoguNamespace: "official",
 		Version:       "0.0.1",
@@ -34,7 +34,7 @@ func CreateTestDoguV3() *doguv3.Dogu {
 	return testDoguV3
 }
 
-func appendUpgrades(testDoguV3 *doguv3.Dogu) {
+func appendUpgrades(testDoguV3 *doguv3.Descriptor) {
 	testDoguV3.Upgrades = []doguv3.Upgrade{
 		{
 			From:        ">=44.0.0 <45.0.0",
@@ -44,7 +44,7 @@ func appendUpgrades(testDoguV3 *doguv3.Dogu) {
 	}
 }
 
-func appendExportPorts(testDoguV3 *doguv3.Dogu) {
+func appendExportPorts(testDoguV3 *doguv3.Descriptor) {
 
 	testDoguV3.ExposedPorts = []doguv3.ExposedPort{
 		{
@@ -55,7 +55,7 @@ func appendExportPorts(testDoguV3 *doguv3.Dogu) {
 
 }
 
-func appendServiceAccounts(testDoguV3 *doguv3.Dogu) {
+func appendServiceAccounts(testDoguV3 *doguv3.Descriptor) {
 
 	testDoguV3.ServiceAccounts = doguv3.ServiceAccounts{
 		Requests: []doguv3.ServiceAccountRequest{
@@ -72,7 +72,7 @@ func appendServiceAccounts(testDoguV3 *doguv3.Dogu) {
 	}
 }
 
-func appendedApplicationVersions(testDoguV3 *doguv3.Dogu) {
+func appendedApplicationVersions(testDoguV3 *doguv3.Descriptor) {
 	testDoguV3.Applications = []doguv3.ApplicationVersion{
 		{
 			Name:    "redmine",
@@ -85,7 +85,7 @@ func appendedApplicationVersions(testDoguV3 *doguv3.Dogu) {
 	}
 }
 
-func appendStringArrayParameters(testDoguV3 *doguv3.Dogu) {
+func appendStringArrayParameters(testDoguV3 *doguv3.Descriptor) {
 
 	testDoguV3.Categories = []string{"Development Apps"}
 	testDoguV3.Tags = []string{

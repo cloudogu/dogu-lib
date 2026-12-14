@@ -1,4 +1,4 @@
-package descriptor
+package doguchart
 
 import (
 	_ "embed"
@@ -30,53 +30,53 @@ func readArchive(t *testing.T, name string) []byte {
 	return archive
 }
 
-func TestFromChartArchive(t *testing.T) {
+func TestReadDescriptor(t *testing.T) {
 	src := Source{DoguNamespace: "namespace", ChartURL: "url://"}
 
 	t.Run("empty archive", func(t *testing.T) {
-		_, err := FromChartArchive(nil, src)
+		_, err := ReadDescriptor(nil, src)
 		assert.ErrorContains(t, err, "failed to load chart archive of url://")
 	})
 	t.Run("no tar/gz", func(t *testing.T) {
-		_, err := FromChartArchive(readArchive(t, "not-a-chart"), src)
+		_, err := ReadDescriptor(readArchive(t, "not-a-chart"), src)
 		assert.ErrorContains(t, err, "failed to load chart archive of url://")
 	})
 	t.Run("no helm chart", func(t *testing.T) {
-		_, err := FromChartArchive(readArchive(t, "broken-chart.tgz"), src)
+		_, err := ReadDescriptor(readArchive(t, "broken-chart.tgz"), src)
 		assert.ErrorContains(t, err, "failed to load chart archive of url://")
 		assert.ErrorContains(t, err, "validation: chart.metadata.name is required")
 	})
 	t.Run("no mirror-patch-tpl", func(t *testing.T) {
-		_, err := FromChartArchive(readArchive(t, "scm-without-patch-tpl.tgz"), src)
+		_, err := ReadDescriptor(readArchive(t, "scm-without-patch-tpl.tgz"), src)
 		assert.ErrorContains(t, err, "failed to find images for chart url://")
 		assert.ErrorContains(t, err, "mirror-patch-tpl.yaml is missing")
 	})
 	t.Run("no dogu v3 annotation", func(t *testing.T) {
-		_, err := FromChartArchive(readArchive(t, "no-dogu-v3.tgz"), src)
+		_, err := ReadDescriptor(readArchive(t, "no-dogu-v3.tgz"), src)
 		assert.ErrorContains(t, err, "the Helm chart url:// is no v3 Dogu - reported API version is ")
 	})
 	t.Run("broken values-metadata", func(t *testing.T) {
-		_, err := FromChartArchive(readArchive(t, "broken-values-metadata.tgz"), src)
+		_, err := ReadDescriptor(readArchive(t, "broken-values-metadata.tgz"), src)
 		assert.ErrorContains(t, err, "failed to parse dogu-values-metadata.yaml of chart url://")
 		assert.ErrorContains(t, err, "mapping key \"debug\" already defined")
 	})
 	t.Run("broken upgrades", func(t *testing.T) {
-		_, err := FromChartArchive(readArchive(t, "broken-upgrades.tgz"), src)
+		_, err := ReadDescriptor(readArchive(t, "broken-upgrades.tgz"), src)
 		assert.ErrorContains(t, err, "failed to parse dogu-upgrade.yaml of chart url://")
 		assert.ErrorContains(t, err, "cannot unmarshal !!int `25` into bool")
 	})
 	t.Run("broken warp menu", func(t *testing.T) {
-		_, err := FromChartArchive(readArchive(t, "broken-warp-menu.tgz"), src)
+		_, err := ReadDescriptor(readArchive(t, "broken-warp-menu.tgz"), src)
 		assert.ErrorContains(t, err, "failed to retrieve categories of chart url://")
 		assert.ErrorContains(t, err, "invalid entry for spec.category in resource WarpMenuEntry/scm")
 	})
 	t.Run("broken service account producer", func(t *testing.T) {
-		_, err := FromChartArchive(readArchive(t, "broken-sapr.tgz"), src)
+		_, err := ReadDescriptor(readArchive(t, "broken-sapr.tgz"), src)
 		assert.ErrorContains(t, err, "failed to retrieve service accounts of chart url://")
 		assert.ErrorContains(t, err, "invalid entry for spec.producer in resource ServiceAccountProducer/scm")
 	})
 	t.Run("broken exposition", func(t *testing.T) {
-		_, err := FromChartArchive(readArchive(t, "broken-exposition.tgz"), src)
+		_, err := ReadDescriptor(readArchive(t, "broken-exposition.tgz"), src)
 		assert.ErrorContains(t, err, "failed to retrieve exposed ports of chart url://")
 		assert.ErrorContains(t, err, "spec.tcp[0].port in resource Exposition/scm is not an integer")
 	})
@@ -97,7 +97,7 @@ func TestFromChartArchive(t *testing.T) {
 			PublishedAt:   creationTime,
 		}
 
-		dogu, err := FromChartArchive(readArchive(t, "scm-0.0.1.tgz"), src)
+		dogu, err := ReadDescriptor(readArchive(t, "scm-0.0.1.tgz"), src)
 
 		require.NoError(t, err)
 		assert.Equal(t, "namespace", dogu.DoguNamespace)
@@ -140,7 +140,7 @@ func TestFromChartArchive(t *testing.T) {
 
 func marshal(t *testing.T, archive string, src Source) string {
 	t.Helper()
-	dogu, err := FromChartArchive(readArchive(t, archive), src)
+	dogu, err := ReadDescriptor(readArchive(t, archive), src)
 	require.NoError(t, err)
 	data, err := json.Marshal(dogu)
 	require.NoError(t, err)

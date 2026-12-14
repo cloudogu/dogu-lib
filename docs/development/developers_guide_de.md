@@ -8,8 +8,8 @@ Es behandelt das Client-Interface, Konfigurationsoptionen, Fehlerbehandlung sowi
 ## Komponenten
 
 - DccClient (Interface)
-  - GetLatest(ctx, namespace, name) -> *doguv3.Dogu
-  - Get(ctx, identifier) -> *doguv3.Dogu
+  - GetLatest(ctx, namespace, name) -> *doguv3.Descriptor
+  - Get(ctx, identifier) -> *doguv3.Descriptor
   - GetVersions(ctx, namespace, name) -> []string
   - GetAll(ctx) -> []doguv3.Identifier
 
@@ -113,8 +113,8 @@ Verwende diese Helferfunktionen anstelle von String-Matches. Beispiel:
   - Validierung: Namespace und Name müssen dem regulären Ausdruck ^[a-z0-9_\-]+$ entsprechen (kleingeschriebene Buchstaben, Ziffern, Unterstrich, Bindestrich). Version muss SemVer sein (validiert mit der semver-Bibliothek).
   - Beispiel: official/redmine:0.0.1
 
-- DoguSpec / Dogu (doguv3.Dogu)
-  - Die Dogu-Struktur repräsentiert den im Registry veröffentlichten Dogu-Descriptor.
+- Descriptor (doguv3.Descriptor)
+  - Die Descriptor-Struktur repräsentiert den im Registry veröffentlichten Dogu-Descriptor.
   - Wichtige Felder:
     - DoguNamespace: logischer Namespace (z. B. "official").
     - Name: Dogu-Name (DNS-kompatibel, meist klein).
@@ -189,12 +189,12 @@ Verwende diese Helferfunktionen anstelle von String-Matches. Beispiel:
 }
 ```
 
-## Deskriptor aus dem Helm-Chart ableiten — doguv3/descriptor
+## Deskriptor aus dem Helm-Chart ableiten — doguv3/doguchart
 
-Das Unterpaket `doguv3/descriptor` leitet den `doguv3.Dogu` eines V3-Dogus aus seinem Helm-Chart ab.
+Das Unterpaket `doguv3/doguchart` leitet den `doguv3.Descriptor` eines V3-Dogus aus seinem Helm-Chart ab.
 
 ```go
-dogu, err := descriptor.FromChartArchive(archive, descriptor.Source{
+dogu, err := doguchart.ReadDescriptor(archive, doguchart.Source{
     DoguNamespace: "official",
     ChartURL:      "oci://registry.cloudogu.com/dogu/v3/charts/scm", // ohne Tag
     PublishedAt:   createdAt,                                        // Nullwert erlaubt

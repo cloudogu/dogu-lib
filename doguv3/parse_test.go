@@ -91,6 +91,6 @@ func TestParse(t *testing.T) {
 		dogu, err := doguv3.Parse(`{"Name": "redmine", "FieldFromTheFuture": 42}`)
 
 		require.NoError(t, err)
-		assert.Equal(t, &doguv3.Dogu{Name: "redmine"}, dogu)
+		assert.Equal(t, &doguv3.Descriptor{Name: "redmine"}, dogu)
 	})
 }

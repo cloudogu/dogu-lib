@@ -36,7 +36,7 @@ type DccHttpClient struct {
 	credentials               *config.Credentials
 	httpClient                *http.Client
 	doguRegistryConfiguration *config.DoguRegistryConfiguration
-	cache                     *otter.Cache[string, *doguv3.Dogu]
+	cache                     *otter.Cache[string, *doguv3.Descriptor]
 }
 
 func New(doguRegistryConfiguration *config.DoguRegistryConfiguration, credentials *config.Credentials) (*DccHttpClient, error) {
@@ -97,9 +97,9 @@ func setDefaults(doguRegistryConfiguration *config.DoguRegistryConfiguration) {
 
 func initializeCache(doguRegistryConfiguration *config.DoguRegistryConfiguration, doguRegistryClient *DccHttpClient) error {
 	if !doguRegistryConfiguration.DisableCache {
-		cache, err := otter.New(&otter.Options[string, *doguv3.Dogu]{
+		cache, err := otter.New(&otter.Options[string, *doguv3.Descriptor]{
 			MaximumSize: doguRegistryConfiguration.CacheMaximumDogus,
-			ExpiryCalculator: otter.ExpiryAccessing[string, *doguv3.Dogu](
+			ExpiryCalculator: otter.ExpiryAccessing[string, *doguv3.Descriptor](
 				time.Duration(doguRegistryConfiguration.CacheExpirySeconds) * time.Second), // Reset timer on reads/writes
 			StatsRecorder: stats.NewCounter(),
 		})
@@ -164,7 +164,7 @@ func appendProxyAuthorizationIfRequired(transport *http.Transport, proxySettings
 }
 
 // GetLatest returns the detail about the latest dogu from the remote server by name.
-func (r *DccHttpClient) GetLatest(ctx context.Context, doguNamespace string, name string) (*doguv3.Dogu, error) {
+func (r *DccHttpClient) GetLatest(ctx context.Context, doguNamespace string, name string) (*doguv3.Descriptor, error) {
 	err := validateNamespaceAndName(doguNamespace, name)
 	if err != nil {
 		return nil, err
@@ -174,7 +174,7 @@ func (r *DccHttpClient) GetLatest(ctx context.Context, doguNamespace string, nam
 }
 
 // Get returns a version specific detail about the dogu.
-func (r *DccHttpClient) Get(ctx context.Context, doguIdentifier doguv3.Identifier) (*doguv3.Dogu, error) {
+func (r *DccHttpClient) Get(ctx context.Context, doguIdentifier doguv3.Identifier) (*doguv3.Descriptor, error) {
 	if !doguIdentifier.IsValid() {
 		return nil, doguregistry.NewGenericError(fmt.Errorf("dogu identifier is not valid (doguIdentifier: %s)", doguIdentifier.String()))
 	}
@@ -234,7 +234,7 @@ func validateNamespaceAndName(doguNamespace string, name string) error {
 	return nil
 }
 
-func (r *DccHttpClient) requestDoguWithCache(ctx context.Context, requestUrl string, identifier doguv3.Identifier) (*doguv3.Dogu, error) {
+func (r *DccHttpClient) requestDoguWithCache(ctx context.Context, requestUrl string, identifier doguv3.Identifier) (*doguv3.Descriptor, error) {
 	if r.cache != nil {
 		var remoteDogu, doguFound = r.cache.GetIfPresent(identifier.String())
 		if doguFound {
@@ -255,7 +255,7 @@ func (r *DccHttpClient) requestDoguWithCache(ctx context.Context, requestUrl str
 	return remoteDogu.Clone(), nil
 }
 
-func (r *DccHttpClient) requestDogu(ctx context.Context, requestURL string) (*doguv3.Dogu, error) {
+func (r *DccHttpClient) requestDogu(ctx context.Context, requestURL string) (*doguv3.Descriptor, error) {
 
 	body, err := r.request(ctx, requestURL)
 	if err != nil {

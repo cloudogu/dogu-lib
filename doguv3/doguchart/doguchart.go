@@ -1,8 +1,8 @@
-// Package descriptor derives the descriptor of a v3 dogu (doguv3.Dogu) from its Helm chart.
+// Package doguchart derives the descriptor of a v3 dogu (doguv3.Descriptor) from its Helm chart.
 //
 // It is kept apart from package doguv3 because it depends on Helm. Consumers that only need
 // the descriptor type or doguv3.Parse do not pull Helm into their binary.
-package descriptor
+package doguchart
 
 import (
 	"bytes"
@@ -59,11 +59,11 @@ type Source struct {
 	PublishedAt time.Time
 }
 
-// FromChartArchive derives the descriptor of a v3 dogu from its packaged Helm chart (.tgz).
+// ReadDescriptor derives the descriptor of a v3 dogu from its packaged Helm chart (.tgz).
 //
 // The chart templates are rendered offline with empty values.
 // The result is deterministic: applications, images and configurable keys are sorted.
-func FromChartArchive(archive []byte, src Source) (*doguv3.Dogu, error) {
+func ReadDescriptor(archive []byte, src Source) (*doguv3.Descriptor, error) {
 	helmChart, err := loader.LoadArchive(bytes.NewReader(archive))
 	if err != nil {
 		return nil, fmt.Errorf("failed to load chart archive of %s: %w", src.ChartURL, err)
@@ -109,7 +109,7 @@ func FromChartArchive(archive []byte, src Source) (*doguv3.Dogu, error) {
 		return nil, fmt.Errorf("failed to retrieve exposed ports of chart %s: %w", src.ChartURL, err)
 	}
 
-	return &doguv3.Dogu{
+	return &doguv3.Descriptor{
 		DoguNamespace:    src.DoguNamespace,
 		Name:             helmChart.Metadata.Name,
 		Version:          helmChart.Metadata.Version,
