@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 based on the date of the release.
 
 ## [Unreleased]
+### Added
+- [#12] Added `doguv3/doguchart` to build dogu descriptors from Helm charts, and `doguv3.Parse` to parse them from JSON.
+
+### Changed
+- [#12] Updated Go to 1.27.5.
+- [#12] Renamed `doguv3.Dogu` to `doguv3.Descriptor`. `doguv3.Dogu` remains as a deprecated alias.
 
 ## [v1.2.0] - 2026-09-03
 ### Added

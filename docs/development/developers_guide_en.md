@@ -8,8 +8,8 @@ It covers the Client interface, configuration options, error handling, and pract
 ## Components
 
 - Client (interface)
-  - GetLatest(ctx, namespace, name) -> *doguv3.Dogu
-  - Get(ctx, identifier) -> *doguv3.Dogu
+  - GetLatest(ctx, namespace, name) -> *doguv3.Descriptor
+  - Get(ctx, identifier) -> *doguv3.Descriptor
   - GetVersions(ctx, namespace, name) -> []string
   - GetAll(ctx) -> []doguv3.Identifier
 
@@ -109,8 +109,8 @@ These functions rely on errors.As, so prefer to check with them rather than stri
   - Validation: Namespace and Name must match ^[a-z0-9_\-]+$ (lowercase letters, digits, underscore, dash). Version must be semantic versioning (SemVer), validated by the semver library.
   - Example: official/redmine:0.0.1
 
-- DoguSpec / Dogu (doguv3.Dogu)
-  - The Dogu struct represents the published dogu descriptor returned by the registry.
+- Descriptor (doguv3.Descriptor)
+  - The Descriptor struct represents the published dogu descriptor returned by the registry.
   - Important fields:
     - DoguNamespace: logical namespace for the dogu (e.g. "official").
     - Name: dogu name (DNS-compatible, usually lowercase).
@@ -183,6 +183,23 @@ These functions rely on errors.As, so prefer to check with them rather than stri
   ]
 }
 ```
+
+## Deriving the descriptor from the Helm chart — doguv3/doguchart
+
+The sub-package `doguv3/doguchart` derives the `doguv3.Descriptor` of a v3 dogu from its Helm chart.
+
+```go
+dogu, err := doguchart.ReadDescriptor(archive, doguchart.Source{
+    DoguNamespace: "official",
+    ChartURL:      "oci://registry.cloudogu.com/dogu/v3/charts/scm", // without tag
+    PublishedAt:   createdAt,                                        // zero value allowed
+})
+```
+
+- `archive` is the packaged chart (`.tgz`). The templates are rendered offline with empty values (like `helm template`), without cluster access.
+- It fails if the annotation `dogu.cloudogu.com/api-version: v3` is missing, if `mirror-patch-tpl.yaml` is missing (fallback: the deprecated `chart-patch-tpl.yaml`), if `images` is empty or if a file is broken.
+- `Applications`, `Images` and `ConfigurableKeys` are sorted, so the result is deterministic.
+- It depends on Helm v4. Importing only `doguv3` (e.g. for `doguv3.Parse`) does not pull in Helm.
 
 ## Testing
 
